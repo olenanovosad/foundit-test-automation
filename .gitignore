@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.venv/
+
+# Python cache
+__pycache__/
+.pytest_cache/
+
+# Environment configuration
+.env
+
+# Databases
+*.db
+*.db-*
+
+# Generated test artifacts
+reports/
+screenshots/
+
+# User uploads
+application/project_web/uploads/items/*
+!application/project_web/uploads/items/.gitkeep
