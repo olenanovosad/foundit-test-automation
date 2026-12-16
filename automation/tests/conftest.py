@@ -15,3 +15,17 @@ def driver():
 def base_url():
     """Return the configured application URL."""
     return os.getenv("BASE_URL", "http://localhost:5000")
+
+@pytest.fixture
+def admin_username() -> str:
+    """Retrieve the test username from the environment
+    to avoid storing credentials in the source code.
+    """
+    return os.environ["ADMIN_USERNAME"]
+
+@pytest.fixture
+def admin_password() -> str:
+    """Retrieve the test password from the environment
+    to keep credentials separate from test logic.
+    """
+    return os.environ["ADMIN_PASSWORD"]
