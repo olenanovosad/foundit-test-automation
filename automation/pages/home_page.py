@@ -20,3 +20,7 @@ class HomePage(BasePage):
         """
         element = self.wait_for_visibility(self.CATALOG_NAV_ITEM)
         return element.text
+
+    def open_catalog(self) -> None:
+        """Navigate to the items catalog after authentication."""
+        self.click(self.CATALOG_NAV_ITEM)

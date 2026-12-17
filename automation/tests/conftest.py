@@ -2,7 +2,11 @@
 
 import pytest
 from selenium import webdriver
+from dotenv import load_dotenv
 import os
+
+# Load local environment configuration for test execution.
+load_dotenv()
 
 @pytest.fixture
 def driver():
