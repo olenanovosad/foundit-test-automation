@@ -4,6 +4,9 @@ import pytest
 from selenium import webdriver
 from dotenv import load_dotenv
 import os
+from pages.login_page import LoginPage
+from pages.home_page import HomePage
+from pages.catalog_page import CatalogPage
 
 # Load local environment configuration for test execution.
 load_dotenv()
@@ -33,3 +36,17 @@ def admin_password() -> str:
     to keep credentials separate from test logic.
     """
     return os.environ["ADMIN_PASSWORD"]
+
+@pytest.fixture
+def catalog_page(driver, base_url, admin_username, admin_password) -> CatalogPage:
+    """Prepare an authenticated catalog page for each test."""
+    driver.get(base_url)
+    login_page = LoginPage(driver)
+    login_page.log_in(admin_username,admin_password)
+        
+    home_page = HomePage(driver)
+    home_page.open_catalog()
+    
+    catalog_page = CatalogPage(driver)
+
+    return catalog_page

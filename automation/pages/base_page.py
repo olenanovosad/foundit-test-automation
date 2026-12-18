@@ -5,6 +5,7 @@ from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import Select
 
 class BasePage:
  """Provide reusable browser methods that other page classes inherit."""
@@ -41,6 +42,15 @@ class BasePage:
     return self.wait.until(
         lambda driver: driver.find_element(*locator).text
     )  
+ def select_by_text(self, locator, text: str) -> None:
+    """Select a dropdown option by its visible text."""
+    element = self.wait_for_visibility(locator)
+    select = Select(element)
+    select.select_by_visible_text(text)
+
+
+
+
      
     
    
