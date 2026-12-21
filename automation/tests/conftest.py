@@ -7,6 +7,8 @@ import os
 from pages.login_page import LoginPage
 from pages.home_page import HomePage
 from pages.catalog_page import CatalogPage
+from uuid import uuid4
+from utils.database import delete_item_by_name
 
 # Load local environment configuration for test execution.
 load_dotenv()
@@ -50,3 +52,13 @@ def catalog_page(driver, base_url, admin_username, admin_password) -> CatalogPag
     catalog_page = CatalogPage(driver)
 
     return catalog_page
+
+@pytest.fixture
+def unique_item_name():
+    """Generate a unique item name and remove matching test
+    records after execution, even if an assertion fails.
+    """
+    item_name = f"Test Laptop {uuid4().hex[:8]}"
+    yield item_name
+    delete_item_by_name(item_name)
+    

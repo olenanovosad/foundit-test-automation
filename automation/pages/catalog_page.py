@@ -15,6 +15,7 @@ class CatalogPage(BasePage):
     CATEGORY_FILTER = (By.ID, "categoryFilter")
     CAMPUS_FILTER = (By.ID, "campusFilter")
     STATUS_FILTER = (By.ID, "statusFilter")
+    ADD_ITEM = (By.CLASS_NAME, "catalog-add-btn")
 
     def search_items(self, search_text: str) -> None:
         """Enter a search term and wait for the table to refresh."""
@@ -44,4 +45,8 @@ class CatalogPage(BasePage):
         old_row = self.wait_for_visibility(self.TABLE_ROW)
         self.select_by_text(self.CATEGORY_FILTER, category)
         self.wait.until(EC.staleness_of(old_row))
+
+    def open_add_item_form(self) -> None:
+        """Navigate from the catalog to the Add Item form."""
+        self.click(self.ADD_ITEM)
 

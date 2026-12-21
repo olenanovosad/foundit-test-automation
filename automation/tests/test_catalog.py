@@ -1,3 +1,7 @@
+"""Verify catalog search and category filtering functionality
+using predefined database records and parameterized test data.
+"""
+
 import pytest
 pytestmark = [
     pytest.mark.regression,

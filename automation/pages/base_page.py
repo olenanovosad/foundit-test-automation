@@ -48,6 +48,8 @@ class BasePage:
     select = Select(element)
     select.select_by_visible_text(text)
 
+ 
+
 
 
 
