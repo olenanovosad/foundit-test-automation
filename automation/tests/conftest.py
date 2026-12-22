@@ -9,6 +9,7 @@ from pages.home_page import HomePage
 from pages.catalog_page import CatalogPage
 from uuid import uuid4
 from utils.database import delete_item_by_name
+import httpx
 
 # Load local environment configuration for test execution.
 load_dotenv()
@@ -61,4 +62,20 @@ def unique_item_name():
     item_name = f"Test Laptop {uuid4().hex[:8]}"
     yield item_name
     delete_item_by_name(item_name)
-    
+
+@pytest.fixture
+def authenticated_client(base_url, admin_username, admin_password):
+    """Provide an authenticated HTTP client that maintains
+    session cookies between API requests.
+    """
+    client = httpx.Client(base_url=base_url, timeout=5)
+
+    data = {"username": admin_username, "password": admin_password}
+    response = client.post("/api/auth/login", json=data)
+
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+
+    yield client
+
+    client.close()
