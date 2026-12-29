@@ -1,0 +1,126 @@
+# Name displayed in the GitHub Actions dashboard.
+name: FoundIt Regression Tests
+
+# Define when the workflow should run.
+on:
+  # Run automatically when code is pushed to main.
+  push:
+    branches: [main]
+
+  # Run when a pull request targets main.
+  pull_request:
+    branches: [main]
+
+  # Allow manual execution from the GitHub Actions dashboard.
+  workflow_dispatch:
+    
+
+# Grant the workflow permission to read the repository.
+permissions:
+  contents: read
+
+# Define the jobs that GitHub Actions will execute.
+jobs:
+  regression:
+
+    # Use a GitHub-hosted virtual machine running Ubuntu Linux.
+    runs-on: ubuntu-latest
+
+    # Stop the job if it takes longer than 15 minutes.
+    timeout-minutes: 15
+
+    # Environment variables available to all steps in this job.
+    # These replace the need for local .env files in CI.
+    env:
+      HEADLESS: "true"
+      BASE_URL: http://localhost:5000
+      DB_FILE: foundit-test.db
+      ADMIN_USERNAME: test_admin
+
+    # Execute the following steps in order.
+    steps:
+
+      # Download the repository code onto the Linux machine.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # Configure Node.js to run the FoundIt application.
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      # Configure Python to run our automation framework.
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      # Run npm ci inside the application directory.
+      # Install dependencies according to package-lock.json.
+      - name: Install application dependencies
+        working-directory: application
+        run: npm ci
+
+      # Install Selenium, pytest, HTTPX, bcrypt and other
+      # Python dependencies from requirements.txt.
+      - name: Install automation dependencies
+        working-directory: automation
+        run: python -m pip install -r requirements.txt
+
+      # Generate a temporary password for each pipeline run.
+      - name: Generate temporary test credentials
+        run: |
+          # Generate a random password using a Linux command.
+          PASSWORD=$(openssl rand -hex 16)
+
+          # Mask the password in GitHub Actions logs.
+          echo "::add-mask::$PASSWORD"
+
+          # Make the password available to subsequent steps.
+          echo "ADMIN_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+
+      # Create the SQLite database, tables and administrator.
+      # Populate the database with predefined test records.
+      - name: Initialize and seed test database
+        working-directory: automation
+        run: |
+          python scripts/init_database.py
+          python scripts/seed_database.py
+
+      # Start the application and execute automated tests.
+      - name: Start application and run regression tests
+        run: |
+          # Navigate to the application directory.
+          cd application
+
+          # Start the Node.js server in the background.
+          # The & allows the script to continue executing.
+          node app.js &
+
+          # Wait for the server to become available.
+          # Retry connection failures before starting tests.
+          curl --retry 15 --retry-connrefused --retry-delay 2 -fsS http://localhost:5000/ -o /dev/null
+
+          # Navigate to the automation framework.
+          cd ../automation
+
+          # Run all regression tests and generate an HTML report.
+          pytest -v -m regression --html=reports/report.html --self-contained-html
+
+      # Save generated reports and screenshots as downloadable
+      # files in GitHub Actions.
+      - name: Upload test reports and screenshots
+
+        # Attempt to upload results even when tests fail.
+        if: always()
+
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-results
+          path: |
+            automation/reports/
+            automation/screenshots/
+
+          # Keep the downloadable results for seven days.
+          retention-days: 7

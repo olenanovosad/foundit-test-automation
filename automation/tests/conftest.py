@@ -26,7 +26,15 @@ load_dotenv()
 @pytest.fixture
 def driver():
     """Provide a Chrome browser session for each test."""
-    driver = webdriver.Chrome()
+    # Configure Chrome settings before starting the browser.
+    options = webdriver.ChromeOptions()
+
+    # Enable headless mode when requested through an environment variable.
+    if os.getenv("HEADLESS", "false").lower() == "true":
+        options.add_argument("--headless")
+        options.add_argument("--window-size=1920,1080")
+    
+    driver = webdriver.Chrome(options=options)  
     yield driver
     driver.quit()
 
