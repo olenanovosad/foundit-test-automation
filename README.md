@@ -94,5 +94,11 @@ The workflow uploads the HTML report and any failure screenshots as **regression
 
 ## Credits
 
-**Olena Novosad** — Python automation framework, test cases and regression workflow.  
-**BCIT FoundIt project team** — [original web application](application/).
+**Olena Novosad** — Designed and implemented the Python test automation
+framework, UI and API tests, database validation and GitHub Actions CI pipeline.
+
+**BCIT FoundIt Team** — Developed the original Lost and Found web
+application as part of an academic team project at BCIT.
+
+- [Original team repository](PASTE_REPOSITORY_URL_HERE)
+- [Application under test](application/)
