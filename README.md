@@ -100,5 +100,5 @@ framework, UI and API tests, database validation and GitHub Actions CI pipeline.
 **BCIT FoundIt Team** — Developed the original Lost and Found web
 application as part of an academic team project at BCIT.
 
-- [Original team repository](PASTE_REPOSITORY_URL_HERE)
+- [Original BCIT team repository](https://github.com/pauldidenko/ACIT_2911_Project)
 - [Application under test](application/)
