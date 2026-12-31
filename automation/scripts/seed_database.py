@@ -13,7 +13,7 @@ def seed_database() -> None:
         ("Water Bottle", "Bottles & containers", "Aerospace", "lost"),
         ("Silver Keys", "Keys & ID", "Downtown", "found"),
         ("Red Backpack", "Accessories", "Burnaby", "claimed"),
-        ("USB Cable", "Electronics", "Burnaby", "deleted")
+        ("USB Cable", "Electronics", "Burnaby", "deleted"),
     ]
 
     connection = get_connection()
@@ -25,10 +25,13 @@ def seed_database() -> None:
         cursor.execute("DELETE FROM items")
 
         # Insert multiple records using a parameterized SQL query.
-        cursor.executemany("""
+        cursor.executemany(
+            """
             INSERT INTO items (item_name, category, campus, status)
             VALUES (?, ?, ?, ?)
-        """, items)
+        """,
+            items,
+        )
 
         connection.commit()
 

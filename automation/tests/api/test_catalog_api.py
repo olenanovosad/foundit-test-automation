@@ -3,6 +3,7 @@
 import httpx
 import pytest
 
+
 @pytest.mark.regression
 def test_catalog_unauthorized(base_url):
     """Verify that unauthenticated users cannot access the admin catalog."""
@@ -12,11 +13,12 @@ def test_catalog_unauthorized(base_url):
     assert response.status_code == 401
     assert response.json() == {"error": "Unauthorized"}
 
+
 @pytest.mark.regression
 @pytest.mark.catalog
 def test_get_catalog_items(authenticated_client):
     """Verify that an authenticated administrator can retrieve catalog items."""
-   
+
     response = authenticated_client.get("/api/admin/items")
 
     assert response.status_code == 200
@@ -29,13 +31,14 @@ def test_get_catalog_items(authenticated_client):
     assert body["pagination"]["totalItems"] == 5
     assert len(body["items"]) == 5
 
+
 @pytest.mark.regression
 @pytest.mark.catalog
 def test_filter_catalog_by_category(authenticated_client):
     """Verify that the API returns only items from the selected category."""
-    
+
     params = {"category": "Electronics"}
-    response = authenticated_client.get("/api/admin/items",params=params)
+    response = authenticated_client.get("/api/admin/items", params=params)
 
     assert response.status_code == 200
 
@@ -45,8 +48,3 @@ def test_filter_catalog_by_category(authenticated_client):
 
     for item in body["items"]:
         assert item["category"] == "Electronics"
-
-
-
-
-

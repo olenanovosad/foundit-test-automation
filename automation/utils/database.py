@@ -1,7 +1,9 @@
 """Provide reusable database operations for test validation and cleanup."""
 
 import sqlite3
+
 from utils.paths import DB_PATH
+
 
 def get_connection() -> sqlite3.Connection:
     """Check that the test database exists and establish a connection."""
@@ -18,11 +20,14 @@ def get_item_by_name(item_name: str) -> tuple | None:
     try:
         cursor = connection.cursor()
 
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT item_name, category, campus, status
             FROM items
             WHERE item_name = ?
-        """, (item_name,))
+        """,
+            (item_name,),
+        )
 
         return cursor.fetchone()
 
@@ -38,10 +43,7 @@ def delete_item_by_name(item_name: str) -> None:
     try:
         cursor = connection.cursor()
 
-        cursor.execute(
-            "DELETE FROM items WHERE item_name = ?",
-            (item_name,)
-        )
+        cursor.execute("DELETE FROM items WHERE item_name = ?", (item_name,))
 
         connection.commit()
 

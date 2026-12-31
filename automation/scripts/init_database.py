@@ -24,9 +24,7 @@ def initialize_database() -> None:
     password = os.environ["ADMIN_PASSWORD"]
 
     # Hash the password using bcrypt.
-    password_hash = bcrypt.hashpw(
-        password.encode(), bcrypt.gensalt(rounds=12)
-    ).decode()
+    password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12)).decode()
 
     # Read the application's existing SQL schema.
     schema = SCHEMA_PATH.read_text(encoding="utf-8")
@@ -38,7 +36,7 @@ def initialize_database() -> None:
 
         connection.execute(
             "INSERT INTO admin_users (username, password_hash) VALUES (?, ?)",
-            (username, password_hash)
+            (username, password_hash),
         )
 
         connection.commit()

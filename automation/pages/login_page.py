@@ -1,9 +1,11 @@
-"""Page object for FoundIt authentication functionality. 
-   Store login page locators and reusable methods to avoid
-   duplicating Selenium interactions across multiple tests. """
+"""Page object for FoundIt authentication functionality.
+Store login page locators and reusable methods to avoid
+duplicating Selenium interactions across multiple tests."""
+
+from selenium.webdriver.common.by import By
 
 from pages.base_page import BasePage
-from selenium.webdriver.common.by import By
+
 
 class LoginPage(BasePage):
     """Represent the login page using the Page Object Model pattern."""
@@ -18,19 +20,19 @@ class LoginPage(BasePage):
         """Locate and click the navigation button to display the login form."""
         self.click(self.LOGIN_NAVIGATION_BTN)
 
-    def enter_username(self,username):
+    def enter_username(self, username):
         """Accept a username as a parameter instead of hardcoding it,
-           allowing the method to be reused with different test data.
+        allowing the method to be reused with different test data.
         """
-        self.type_text(self.USERNAME_FIELD,username)
+        self.type_text(self.USERNAME_FIELD, username)
 
-    def enter_password(self,password):
+    def enter_password(self, password):
         """Accept and enter a password, supporting both valid
-           and invalid login scenarios.
+        and invalid login scenarios.
         """
 
-        self.type_text(self.PASSWORD_FIELD,password)
-        
+        self.type_text(self.PASSWORD_FIELD, password)
+
     def click_sign_in(self):
         """Locate and click the sign-in button to submit the login form."""
 
@@ -38,17 +40,13 @@ class LoginPage(BasePage):
 
     def log_in(self, username, password):
         """Combine individual login actions into a reusable workflow
-           for both positive and negative authentication tests.
+        for both positive and negative authentication tests.
         """
         self.open_login_form()
         self.enter_username(username)
         self.enter_password(password)
         self.click_sign_in()
 
-    def get_error_message(self)-> str:
-        """Wait for the login error message to appear and return
-           its text so the test can verify unsuccessful authentication.
-            """
-        element = self.wait_for_visibility(self.LOGIN_ERROR)
-
+    def get_error_message(self) -> str:
+        """Wait for the login error message and return its text."""
         return self.wait_for_text(self.LOGIN_ERROR)

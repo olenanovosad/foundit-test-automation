@@ -1,19 +1,20 @@
 """Provide reusable fixtures and configuration for automated tests."""
 
-import pytest
-from selenium import webdriver
-from dotenv import load_dotenv
-import os
-from pages.login_page import LoginPage
-from pages.home_page import HomePage
-from pages.catalog_page import CatalogPage
-from uuid import uuid4
-from utils.database import delete_item_by_name
-import httpx
-from pathlib import Path
-import pytest_html
 import base64
+import os
+from pathlib import Path
+from uuid import uuid4
 
+import httpx
+import pytest
+import pytest_html
+from dotenv import load_dotenv
+from selenium import webdriver
+
+from pages.catalog_page import CatalogPage
+from pages.home_page import HomePage
+from pages.login_page import LoginPage
+from utils.database import delete_item_by_name
 
 # Build an absolute path to the screenshots directory inside automation.
 # Move up two directories from conftest.py to avoid hardcoding paths
@@ -22,6 +23,7 @@ SCREENSHOT_DIR = Path(__file__).resolve().parent.parent / "screenshots"
 
 # Load local environment configuration for test execution.
 load_dotenv()
+
 
 @pytest.fixture
 def driver():
@@ -33,15 +35,17 @@ def driver():
     if os.getenv("HEADLESS", "false").lower() == "true":
         options.add_argument("--headless")
         options.add_argument("--window-size=1920,1080")
-    
-    driver = webdriver.Chrome(options=options)  
+
+    driver = webdriver.Chrome(options=options)
     yield driver
     driver.quit()
+
 
 @pytest.fixture
 def base_url():
     """Return the configured application URL."""
     return os.getenv("BASE_URL", "http://localhost:5000")
+
 
 @pytest.fixture
 def admin_username() -> str:
@@ -50,6 +54,7 @@ def admin_username() -> str:
     """
     return os.environ["ADMIN_USERNAME"]
 
+
 @pytest.fixture
 def admin_password() -> str:
     """Retrieve the test password from the environment
@@ -57,19 +62,21 @@ def admin_password() -> str:
     """
     return os.environ["ADMIN_PASSWORD"]
 
+
 @pytest.fixture
 def catalog_page(driver, base_url, admin_username, admin_password) -> CatalogPage:
     """Prepare an authenticated catalog page for each test."""
     driver.get(base_url)
     login_page = LoginPage(driver)
-    login_page.log_in(admin_username,admin_password)
-        
+    login_page.log_in(admin_username, admin_password)
+
     home_page = HomePage(driver)
     home_page.open_catalog()
-    
+
     catalog_page = CatalogPage(driver)
 
     return catalog_page
+
 
 @pytest.fixture
 def unique_item_name():
@@ -80,22 +87,22 @@ def unique_item_name():
     yield item_name
     delete_item_by_name(item_name)
 
+
 @pytest.fixture
 def authenticated_client(base_url, admin_username, admin_password):
-    """Provide an authenticated HTTP client that maintains
-    session cookies between API requests.
+    """Provide an authenticated HTTP client and automatically
+    close it after test execution or setup failure.
     """
-    client = httpx.Client(base_url=base_url, timeout=5)
+    with httpx.Client(base_url=base_url, timeout=5) as client:
+        data = {"username": admin_username, "password": admin_password}
 
-    data = {"username": admin_username, "password": admin_password}
-    response = client.post("/api/auth/login", json=data)
+        response = client.post("/api/auth/login", json=data)
 
-    assert response.status_code == 200
-    assert response.json()["success"] is True
+        assert response.status_code == 200
+        assert response.json()["success"] is True
 
-    yield client
+        yield client
 
-    client.close()
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_makereport(item, call):
@@ -105,7 +112,7 @@ def pytest_runtest_makereport(item, call):
     report = yield
 
     if report.when == "call" and report.failed:
-        driver = item.funcargs.get("driver")         
+        driver = item.funcargs.get("driver")
         if driver is not None:
             SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -125,6 +132,5 @@ def pytest_runtest_makereport(item, call):
             extras = getattr(report, "extras", [])
             extras.append(pytest_html.extras.png(encoded_image))
             report.extras = extras
-
 
     return report
