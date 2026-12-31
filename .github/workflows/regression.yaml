@@ -85,9 +85,8 @@ jobs:
       - name: Initialize and seed test database
         working-directory: automation
         run: |
-          python scripts/init_database.py
-          python scripts/seed_database.py
-
+          python -m scripts.init_database
+          python -m scripts.seed_database
       # Start the application and execute automated tests.
       - name: Start application and run regression tests
         run: |

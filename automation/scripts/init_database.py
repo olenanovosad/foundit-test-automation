@@ -2,16 +2,13 @@
 
 import os
 import sqlite3
-from pathlib import Path
 
 import bcrypt
 from dotenv import load_dotenv
 
-load_dotenv()
+from utils.paths import DB_PATH, SCHEMA_PATH
 
-ROOT_PATH = Path(__file__).resolve().parent.parent.parent
-DB_PATH = ROOT_PATH / "application" / "foundit-test.db"
-SCHEMA_PATH = ROOT_PATH / "application" / "schema.sql"
+load_dotenv()
 
 
 def initialize_database() -> None:

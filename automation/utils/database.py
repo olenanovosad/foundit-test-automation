@@ -1,42 +1,50 @@
 """Provide reusable database operations for test validation and cleanup."""
 
 import sqlite3
-from pathlib import Path
+from utils.paths import DB_PATH
 
-ROOT_PATH = Path(__file__).resolve().parent.parent.parent
-DB_PATH = ROOT_PATH / "application" / "foundit-test.db"
+def get_connection() -> sqlite3.Connection:
+    """Check that the test database exists and establish a connection."""
+    if not DB_PATH.exists():
+        raise FileNotFoundError(f"Database not found: {DB_PATH}")
+
+    return sqlite3.connect(DB_PATH)
+
 
 def get_item_by_name(item_name: str) -> tuple | None:
-    """Retrieve an item from the test database by its name
-    to verify that the application stored it correctly.
-    """
-    if not DB_PATH.exists():
-        raise FileNotFoundError(f"Database not found: {DB_PATH}")
-    connection = sqlite3.connect(DB_PATH)
-    cursor = connection.cursor()
+    """Retrieve an item to verify that the application stored it correctly."""
+    connection = get_connection()
 
-    cursor.execute("""
-        SELECT item_name, category, campus, status
-        FROM items
-        WHERE item_name = ?
-    """, (item_name,))
+    try:
+        cursor = connection.cursor()
 
-    record = cursor.fetchone()
-    connection.close()
+        cursor.execute("""
+            SELECT item_name, category, campus, status
+            FROM items
+            WHERE item_name = ?
+        """, (item_name,))
 
-    return record
+        return cursor.fetchone()
+
+    finally:
+        # Close the connection even if the query fails.
+        connection.close()
+
 
 def delete_item_by_name(item_name: str) -> None:
-    """Remove the item created during an automated test
-    to keep the test database clean and repeatable.
-    """
-    if not DB_PATH.exists():
-        raise FileNotFoundError(f"Database not found: {DB_PATH}")
-    connection = sqlite3.connect(DB_PATH)
-    cursor = connection.cursor()
+    """Remove test-created items to keep tests repeatable."""
+    connection = get_connection()
 
-    cursor.execute("DELETE from items WHERE item_name = ?",(item_name,))
-    connection.commit()
-    connection.close()
+    try:
+        cursor = connection.cursor()
 
+        cursor.execute(
+            "DELETE FROM items WHERE item_name = ?",
+            (item_name,)
+        )
 
+        connection.commit()
+
+    finally:
+        # Always release the database connection.
+        connection.close()

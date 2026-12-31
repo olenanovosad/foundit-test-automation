@@ -1,49 +1,46 @@
-from pathlib import Path
-import sqlite3
+"""Populate the test database with predefined test data."""
 
+from utils.database import get_connection
 
-ROOT_PATH = Path(__file__).resolve().parent.parent.parent
-DB_PATH = ROOT_PATH / "application" / "foundit-test.db"
-
-print(ROOT_PATH)
-print(DB_PATH.exists())
 
 def seed_database() -> None:
-    """Populate the test database with predefined records to support
-repeatable automated search and filtering tests.
-"""
-    if not DB_PATH.exists():
-        raise FileNotFoundError(f"Database not found: {DB_PATH}")
-    connection = sqlite3.connect(DB_PATH)
-    cursor = connection.cursor()
+    """Prepare consistent test data for repeatable automated tests."""
+
     items = [
-    ("Black Laptop", "Electronics", "Burnaby", "found"),
-    ("Laptop Charger", "Electronics", "Downtown", "lost"),
-    ("Blue Jacket", "Clothing", "Burnaby", "found"),
-    ("Water Bottle", "Bottles & containers", "Aerospace", "lost"),
-    ("Silver Keys", "Keys & ID", "Downtown", "found"),
-    ("Red Backpack", "Accessories", "Burnaby", "claimed"),
-    ("USB Cable", "Electronics", "Burnaby", "deleted")
-]
-    cursor.execute("DELETE FROM items")
-    cursor.executemany(
-    """
-    INSERT INTO items (item_name, category, campus, status)
-    VALUES (?, ?, ?, ?)
-    """,
-    items
-   )
+        ("Black Laptop", "Electronics", "Burnaby", "found"),
+        ("Laptop Charger", "Electronics", "Downtown", "lost"),
+        ("Blue Jacket", "Clothing", "Burnaby", "found"),
+        ("Water Bottle", "Bottles & containers", "Aerospace", "lost"),
+        ("Silver Keys", "Keys & ID", "Downtown", "found"),
+        ("Red Backpack", "Accessories", "Burnaby", "claimed"),
+        ("USB Cable", "Electronics", "Burnaby", "deleted")
+    ]
 
-    connection.commit()
-    cursor.execute("SELECT COUNT(*) FROM items")
-    count = cursor.fetchone()[0]
+    connection = get_connection()
 
-    print(f"Database seeded successfully: {count} items")
-    
-    connection.close()
-    
-    
-    
-    
+    try:
+        cursor = connection.cursor()
+
+        # Reset the test data before inserting predefined records.
+        cursor.execute("DELETE FROM items")
+
+        # Insert multiple records using a parameterized SQL query.
+        cursor.executemany("""
+            INSERT INTO items (item_name, category, campus, status)
+            VALUES (?, ?, ?, ?)
+        """, items)
+
+        connection.commit()
+
+        # Verify the number of inserted records.
+        cursor.execute("SELECT COUNT(*) FROM items")
+        count = cursor.fetchone()[0]
+
+        print(f"Database seeded successfully: {count} items")
+
+    finally:
+        connection.close()
+
+
 if __name__ == "__main__":
-    seed_database()  
+    seed_database()
